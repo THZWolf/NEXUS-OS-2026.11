@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=God's Eye View 3D
+Comment=Globo 3D interativo com dados locais (Cesium)
+Exec=/usr/local/bin/nexus-gods-eye
+Icon=/usr/share/nexus/nexus-gods-eye.svg
+Terminal=false
+Categories=Utility;Science;
+StartupNotify=true

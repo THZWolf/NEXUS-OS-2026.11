@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Avatar NEXUS
+Comment=Avatar 3D com IA local e conversa offline
+Exec=/usr/local/bin/nexus-avatar
+Icon=/usr/share/nexus/nexus-avatar.svg
+Terminal=false
+Categories=Utility;Science;
+StartupNotify=true

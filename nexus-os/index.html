@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05090B">
+<title>Nexus OS — Workspace integrado</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05090B;
+  --deep:#03070A;
+  --panel:#0A1216;
+  --surface:rgba(10,18,22,.60);
+  --surface2:#101C25;
+  --line:rgba(148,197,190,.12);
+  --line-soft:rgba(148,197,190,.07);
+  --text:#E8F4F1;
+  --muted:#8FA8A3;
+  --mint:#7DF5C8;
+  --mint-soft:#B9F7E3;
+  --cyan:#67E8F9;
+  --violet:#8B7CF6;
+  --amber:#FFB86B;
+  --red:#FF7D83;
+  --blue:#86B9FF;
+  --glass:rgba(10,18,22,.60);
+  --glass-strong:rgba(7,12,16,.86);
+  --shadow:0 24px 70px rgba(0,0,0,.55);
+  --glow-mint:0 0 28px rgba(125,245,200,.30);
+  --glow-mint-soft:0 0 48px rgba(125,245,200,.13);
+  --font-display:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code","SF Mono","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="light"]{color-scheme:light;
+  --bg:#E9F0F3; --deep:#DFE9EE; --panel:#FFFFFF;
+  --surface:rgba(255,255,255,.75); --surface2:#F2F7F9;
+  --line:rgba(15,60,52,.14); --line-soft:rgba(15,60,52,.08);
+  --text:#0E1B21; --muted:#55707A;
+  --mint:#0D8F70; --mint-soft:#0B6F58; --cyan:#0E7490; --violet:#6C5BD8;
+  --amber:#B06A12; --red:#C0392B; --blue:#2563EB;
+  --glass:rgba(255,255,255,.72); --glass-strong:rgba(255,255,255,.92);
+  --shadow:0 24px 60px rgba(20,45,60,.18);
+  --glow-mint:0 0 24px rgba(13,143,112,.22); --glow-mint-soft:0 0 40px rgba(13,143,112,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.55 var(--font-display);overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+::selection{background:rgba(125,245,200,.28);color:#EAFBF4}
+.mono{font-family:var(--font-mono);letter-spacing:.06em}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:8px}
+
+/* ---------- atmosphere layers ---------- */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -10%,rgba(125,245,200,.10),transparent 62%),
+    radial-gradient(1000px 620px at 88% -14%,rgba(103,232,249,.07),transparent 62%),
+    radial-gradient(900px 720px at 50% 118%,rgba(139,124,246,.08),transparent 62%),
+    linear-gradient(180deg,var(--bg),var(--deep));
+}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(148,197,190,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(148,197,190,.055) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 95% 72% at 50% 0%,#000 25%,transparent 78%);
+  mask-image:radial-gradient(ellipse 95% 72% at 50% 0%,#000 25%,transparent 78%);
+}
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
+.cursor-glow{position:fixed;top:0;left:0;width:540px;height:540px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(125,245,200,.075) 0%,rgba(103,232,249,.045) 34%,transparent 68%);
+  mix-blend-mode:screen}
+.desktop{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:56px 1fr 30px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--line-soft);background:rgba(5,9,11,.68);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);font-size:12px}
+.top-left,.status-items{display:flex;align-items:center;gap:12px}
+.wordmark{font-family:var(--font-display);font-weight:800;letter-spacing:.30em;font-size:12px;color:var(--text);padding-left:.3em}
+.wordmark b{color:var(--mint);text-shadow:0 0 16px rgba(125,245,200,.85)}
+.menu{position:relative}
+.menu-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(13,22,28,.6);border:1px solid var(--line);color:#A9C0B8;padding:7px 13px;border-radius:999px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;transition:border-color .2s,color .2s,background .2s,box-shadow .2s}
+.menu-btn:hover,.menu-btn[aria-expanded="true"]{border-color:rgba(125,245,200,.45);color:var(--mint);background:rgba(125,245,200,.07);box-shadow:var(--glow-mint-soft)}
+.menu-btn .caret{font-size:8px;opacity:.7}
+.menu-panel{position:absolute;top:calc(100% + 8px);left:0;min-width:212px;background:var(--glass-strong);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);display:none;z-index:60;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+.menu-panel.open{display:block}
+.menu-panel button{width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:9px 11px;border-radius:9px;font-size:13px;display:flex;align-items:center;gap:10px;transition:background .15s,color .15s}
+.menu-panel button:hover{background:rgba(125,245,200,.08);color:var(--mint)}
+.menu-panel .sep{height:1px;background:var(--line-soft);margin:5px 4px}
+.status-items{gap:16px}
+.sysitem{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sysitem .signal{color:var(--mint)}
+.health-dot{width:8px;height:8px;border-radius:50%;background:#3A4A55;display:inline-block;margin-right:8px}
+.health-dot.ok{background:var(--mint);box-shadow:0 0 10px rgba(125,245,200,.9);animation:pulse 2.4s infinite}
+.health-dot.bad{background:var(--red);box-shadow:0 0 10px rgba(255,125,131,.8)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(125,245,200,.45)}70%{box-shadow:0 0 0 8px rgba(125,245,200,0)}100%{box-shadow:0 0 0 0 rgba(125,245,200,0)}}
+.icon-btn{background:rgba(13,22,28,.6);border:1px solid var(--line);color:var(--text);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;transition:border-color .2s,color .2s,background .2s,box-shadow .2s}
+.icon-btn:hover{color:var(--mint);border-color:rgba(125,245,200,.45);background:rgba(125,245,200,.08);box-shadow:var(--glow-mint-soft)}
+
+/* ---------- workspace layout ---------- */
+.workspace{display:grid;grid-template-columns:252px minmax(470px,1fr) 300px;gap:0;max-width:1560px;width:100%;margin:auto;min-height:0}
+.sidebar{border-right:1px solid var(--line-soft);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:var(--glass);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);overflow-y:auto}
+.sidebar.collapsed{width:78px}
+.sidebar .brand{display:flex;align-items:center;gap:11px;padding:6px 8px;margin-bottom:12px}
+.sidebar .brand .mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--mint);font-family:var(--font-display);font-weight:800;font-size:17px;background:linear-gradient(145deg,rgba(125,245,200,.20),rgba(125,245,200,.05));border:1px solid rgba(125,245,200,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 18px rgba(125,245,200,.16)}
+.sidebar .brand .name{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.01em}
+.sidebar .brand .name small{display:block;color:var(--muted);font-family:var(--font-mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
+.sidebar .section{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.14em;margin:14px 8px 6px;text-transform:uppercase}
+.sidebar .navitem{width:100%;border:1px solid transparent;background:transparent;color:#9DB4AD;padding:8px 10px;border-radius:12px;display:flex;align-items:center;gap:11px;font-size:13px;color:var(--muted);text-align:left;transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
+.sidebar .navitem:hover{background:rgba(148,197,190,.07);color:var(--text)}
+.sidebar .navitem.active{background:linear-gradient(90deg,rgba(125,245,200,.13),rgba(125,245,200,.03));color:var(--mint);border-color:rgba(125,245,200,.26);box-shadow:inset 3px 0 0 var(--mint),0 0 22px rgba(125,245,200,.10)}
+.sidebar .navitem svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;flex:0 0 18px}
+.sidebar .navitem .label{flex:1}
+.sidebar .navitem .badge{font-family:var(--font-mono);font-size:10px;background:rgba(125,245,200,.10);border:1px solid rgba(125,245,200,.28);padding:2px 7px;border-radius:999px;color:var(--mint)}
+.sidebar.collapsed .label,.sidebar.collapsed .section,.sidebar.collapsed .brand .name,.sidebar.collapsed .navitem .badge{display:none}
+.sidebar.collapsed .navitem{justify-content:center;padding:9px}
+.sidebar.collapsed .brand{justify-content:center}
+.sidebar .profile{margin-top:auto;padding:12px 8px;border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:10px}
+.sidebar .profile .avatar{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:var(--mint);background:linear-gradient(145deg,rgba(125,245,200,.20),rgba(125,245,200,.05));border:1px solid rgba(125,245,200,.35)}
+.sidebar .profile .meta strong{font-size:12px;display:block}
+.sidebar .profile .meta small{color:var(--muted);font-size:11px}
+
+/* ---------- main ---------- */
+.main{padding:28px clamp(18px,3vw,44px) 44px;max-width:1160px;width:100%;margin:auto}
+.greeting{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin-bottom:26px}
+.greeting h1{margin:8px 0 8px;font-family:var(--font-display);font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.greeting .lead{margin:0;color:var(--muted);max-width:560px;font-size:14px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--mint);text-transform:uppercase}
+.date-chip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--muted);white-space:nowrap;backdrop-filter:blur(10px)}
+.date-chip b{color:var(--mint)}
+.search{position:relative;max-width:420px;margin-top:14px}
+.search input{width:100%;background:rgba(8,14,19,.72);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 66px 11px 40px;outline:none;font-size:13px;backdrop-filter:blur(10px);transition:border-color .2s,box-shadow .2s}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:rgba(125,245,200,.55);box-shadow:0 0 0 3px rgba(125,245,200,.12),0 0 26px rgba(125,245,200,.16)}
+.search .s-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mint);pointer-events:none}
+.search .s-kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+
+/* ---------- grid & cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 4;position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(15,22,30,.72),rgba(8,13,19,.80));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);transition:transform .25s var(--ease, cubic-bezier(.22,1,.36,1)),border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);border-color:rgba(125,245,200,.30);box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 46px rgba(125,245,200,.10),inset 0 1px 0 rgba(255,255,255,.06)}
+.welcome{grid-column:span 7;min-height:200px;overflow:hidden;background:linear-gradient(140deg,#0C1F22 0%,#081019 70%);border:1px solid var(--line)}
+.welcome::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 300px at 88% -30%,rgba(125,245,200,.16),transparent 62%),radial-gradient(520px 420px at -12% 125%,rgba(139,124,246,.12),transparent 62%)}
+.welcome::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(148,197,190,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,197,190,.05) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 80% 90% at 60% 0%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 80% 90% at 60% 0%,#000 30%,transparent 80%)}
+.welcome-content{position:relative;z-index:2;max-width:540px}
+.welcome h2{margin:10px 0 8px;font-family:var(--font-display);font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em}
+.welcome p{margin:0 0 18px;color:#C4D8D2;max-width:46ch}
+.welcome-stat{position:absolute;right:18px;bottom:14px;z-index:2;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:rgba(125,245,200,.85)}
+.button-primary{background:linear-gradient(135deg,#8CF5CE,#57E3BC);color:#05241A;border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:13px;box-shadow:0 10px 28px rgba(125,245,200,.32);transition:box-shadow .25s,filter .2s,transform .2s}
+.button-primary:hover{box-shadow:0 12px 38px rgba(125,245,200,.46);filter:brightness(1.06);transform:translateY(-1px)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-head h3{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.badge{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;background:rgba(125,245,200,.10);border:1px solid rgba(125,245,200,.30);color:var(--mint);padding:3px 9px;border-radius:999px}
+.network{grid-column:span 5}
+.network-name{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.network-sub{color:var(--muted);font-size:13px}
+.net-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;margin-top:12px}
+.section-title{grid-column:span 12;display:flex;align-items:center;justify-content:space-between;margin:30px 0 14px}
+.section-title h2{margin:0;font-family:var(--font-display);font-size:22px;font-weight:750;letter-spacing:-.02em}
+.section-title button{background:transparent;border:0;color:var(--mint);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:0}
+.section-title button:hover{color:var(--mint-soft);text-shadow:0 0 14px rgba(125,245,200,.6)}
+.appcard[hidden]{display:none}
+.appcard{grid-column:span 4;display:block}
+.app-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;color:var(--mint);background:linear-gradient(145deg,rgba(125,245,200,.16),rgba(125,245,200,.04));border:1px solid rgba(125,245,200,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 18px rgba(125,245,200,.12)}
+.app-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.app-icon.blue{color:var(--cyan);background:linear-gradient(145deg,rgba(103,232,249,.15),rgba(103,232,249,.03));border-color:rgba(103,232,249,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 18px rgba(103,232,249,.14)}
+.app-icon.amber{color:var(--amber);background:linear-gradient(145deg,rgba(255,184,107,.14),rgba(255,184,107,.03));border-color:rgba(255,184,107,.30)}
+.app-icon.purple{color:var(--violet);background:linear-gradient(145deg,rgba(139,124,246,.16),rgba(139,124,246,.04));border-color:rgba(139,124,246,.34)}
+.appcard h3{margin:0 0 4px;font-size:14px;font-weight:700}
+.appcard p{margin:0;color:var(--muted);font-size:12px}
+.activity{grid-column:span 7}
+.activity-list{display:grid;gap:10px}
+.activity-row{display:flex;gap:12px;align-items:center}
+.activity-icon{width:34px;height:34px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;color:var(--mint);font-weight:700;flex:0 0 auto}
+.activity-row strong{display:block;font-size:13px}
+.activity-row small{color:var(--muted);font-size:12px}
+.quick{grid-column:span 5}
+.toggle-list{display:grid;gap:4px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.toggle-row:last-child{border-bottom:0}
+.toggle-row > span{display:grid;gap:2px;font-size:13px}
+.toggle-row small{color:var(--muted);font-size:11px}
+.toggle-row .button-primary{padding:7px 12px;font-size:12px;border-radius:10px}
+
+/* ---------- right side panel ---------- */
+.side{padding:22px 16px;display:flex;flex-direction:column;gap:12px;border-left:1px solid var(--line-soft);background:var(--glass);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);overflow-y:auto}
+.side-head{display:flex;align-items:center;justify-content:space-between}
+.side-head h2{margin:0;font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.iconbutton{background:transparent;border:0;color:var(--muted);font-size:16px;padding:6px;border-radius:8px;transition:color .15s,background .15s}
+.iconbutton:hover{color:var(--mint);background:rgba(125,245,200,.08)}
+.profile{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border:1px solid var(--line-soft);border-radius:12px}
+.profile .avatar{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:var(--mint);background:linear-gradient(145deg,rgba(125,245,200,.20),rgba(125,245,200,.05));border:1px solid rgba(125,245,200,.35)}
+.profile strong{display:block;font-size:13px}
+.profile small{color:var(--muted);font-size:11px}
+.sidecard{margin-top:12px;background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:14px;backdrop-filter:blur(12px)}
+.sidecard .card-head{margin-bottom:6px}
+.sidecard .card-head h3{font-size:13px}
+.sidecard p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.sysline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:12px;color:var(--muted)}
+.sysline:last-child{border-bottom:0}
+.sysline b{color:var(--mint);font-weight:600}
+
+/* ---------- mobile status / nav / bottom bar ---------- */
+.mobile-status{display:none}
+.mobile-nav{display:none}
+.bottom-bar{display:flex;justify-content:space-between;padding:0 22px;border-top:1px solid var(--line-soft);background:rgba(5,9,11,.8);backdrop-filter:blur(12px);font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.bottom-bar span{padding:8px 0}
+
+/* ---------- toast / modal / palette ---------- */
+.notice{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(18px);background:var(--glass-strong);border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;transform:translateX(-50%) translateY(18px);z-index:70;font-size:13px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.notice.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,5,8,.62);backdrop-filter:blur(10px);display:none;place-items:center;z-index:80;padding:20px}
+.modal-backdrop.show{display:grid}
+.modal{background:var(--glass-strong);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;max-height:82vh;overflow:auto;box-shadow:0 40px 100px rgba(0,0,0,.6);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:16px;font-weight:700}
+.close{background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1;padding:4px 8px;border-radius:8px;transition:color .15s,background .15s}
+.close:hover{color:var(--mint);background:rgba(125,245,200,.08)}
+.modal-body{padding:20px}
+.modal-body .app-icon{width:46px;height:46px;border-radius:13px}
+.modal-body p{color:var(--muted);line-height:1.65;margin:10px 0 0}
+.modal-body p.mono{color:var(--mint);font-size:10px;letter-spacing:.14em}
+.cmdpalette{position:fixed;inset:0;background:rgba(2,5,8,.66);backdrop-filter:blur(8px);display:none;place-items:start center;padding:14vh;z-index:90}
+.cmdpalette.show{display:grid}
+.cmdbox{width:min(560px,92vw);background:var(--glass-strong);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%)}
+.cmdbox input{width:100%;background:transparent;border:0;color:var(--text);padding:14px 18px;font-size:15px;outline:none;border-bottom:1px solid var(--line)}
+.cmdbox input::placeholder{color:var(--muted)}
+.cmdlist{max-height:320px;overflow:auto;padding:6px}
+.cmditem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--text)}
+.cmditem:hover,.cmditem.active{background:rgba(125,245,200,.09);color:var(--mint)}
+.cmditem .icon{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;color:var(--mint);font-size:14px;flex:0 0 auto}
+.cmditem .meta{color:var(--muted);font-size:11px}
+
+/* ---------- scrollbars / motion ---------- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1B2E38;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#2A4350}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important} #bgCanvas{display:none} html{scroll-behavior:auto}}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){.workspace{grid-template-columns:200px minmax(420px,1fr) 260px}}
+@media(max-width:980px){.workspace{grid-template-columns:78px minmax(420px,1fr) 250px}.sidebar .label,.sidebar .section,.sidebar .brand .name,.sidebar .navitem .badge{display:none}.sidebar .navitem{justify-content:center;padding:9px}.sidebar .brand{justify-content:center}.side{padding:16px 12px}}
+@media(max-width:760px){
+  body{background:var(--bg)}
+  .desktop{display:block;padding-bottom:78px}
+  .topbar{display:none}
+  .workspace{display:block;min-height:100vh}
+  .sidebar,.side{display:none}
+  .main{padding:20px 16px 28px}
+  .greeting{grid-template-columns:1fr}
+  .greeting h1{font-size:26px}
+  .date-chip{display:none}
+  .search{max-width:100%}
+  .welcome,.network,.appcard,.activity,.quick{grid-column:span 12}
+  .mobile-status{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 2px;color:#9FB3AC;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+  .mobile-status b{color:var(--mint)}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;padding:9px calc(9px + env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(8,13,18,.92);backdrop-filter:blur(16px);justify-content:space-around}
+  .mobile-nav button{border:0;background:transparent;color:#8498A4;display:grid;justify-items:center;gap:3px;font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;min-width:52px}
+  .mobile-nav button.active{color:var(--mint)}
+  .mobile-nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .bottom-bar{display:none}
+  .notice{bottom:88px}
+  .modal{max-height:78vh}
+  .cmdpalette{padding-top:8vh}
+}
+@media(max-width:420px){.main{padding-left:12px;padding-right:12px}.welcome h2{font-size:20px}.appcard{padding:14px}}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="desktop">
+  <div class="topbar">
+    <div class="top-left">
+      <span class="wordmark">NEXUS <b>◆</b></span>
+      <div class="menu" data-menu="workspace"><button class="menu-btn" aria-haspopup="true" aria-expanded="false">Workspace <span class="caret">▾</span></button><div class="menu-panel" role="menu"><button role="menuitem" data-action="home">Início</button><button role="menuitem" data-action="apps">Aplicativos</button><button role="menuitem" data-action="network">Rede</button><button role="menuitem" data-action="security">Segurança</button><div class="sep"></div><button role="menuitem" data-action="settings">Configurações</button></div></div>
+      <div class="menu" data-menu="modules"><button class="menu-btn" aria-haspopup="true" aria-expanded="false">Módulos <span class="caret">▾</span></button><div class="menu-panel" role="menu"><button role="menuitem" data-open="openjarvis">OpenJarvis</button><button role="menuitem" data-open="godseye">Godseye</button><button role="menuitem" data-open="saturn">Saturn Benchmark</button><button role="menuitem" data-open="installer">Instalar Nexus OS</button></div></div>
+      <div class="menu" data-menu="help"><button class="menu-btn" aria-haspopup="true" aria-expanded="false">Ajuda <span class="caret">▾</span></button><div class="menu-panel" role="menu"><button role="menuitem" data-action="shortcuts">Atalhos</button><button role="menuitem" data-action="about">Sobre</button></div></div>
+    </div>
+    <div class="status-items">
+      <span class="sysitem"><span class="health-dot" id="healthServer"></span>nexus server</span>
+      <span class="sysitem">AMD64 · LOCAL</span>
+      <span class="sysitem mono" id="clockTop">00:00</span>
+      <button class="icon-btn" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">◐</button>
+      <button class="icon-btn" id="cmdBtn" aria-label="Paleta de comandos" title="Ctrl+K">⌘</button>
+    </div>
+  </div>
+  <div class="mobile-status"><span id="clockMobile">00:00</span><span>NEXUS <b>◆</b></span><span>◉ &nbsp;◒ 82%</span></div>
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação">
+      <div class="brand"><div class="mark">N</div><div class="name">Nexus OS<small>Workspace</small></div><button class="icon-btn" id="sidebarToggle" aria-label="Recolher sidebar" title="Recolher">‹</button></div>
+      <div class="section">Principal</div>
+      <button class="navitem active" data-view="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="label">Início</span></button>
+      <button class="navitem" data-view="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="label">Aplicativos</span><span class="badge" id="appCount">5</span></button>
+      <button class="navitem" data-view="network"><svg viewBox="0 0 24 24"><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0m-5 4a2 2 0 0 1 2 0M12 20h.01"/></svg><span class="label">Rede</span></button>
+      <button class="navitem" data-view="security"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span class="label">Segurança</span></button>
+      <div class="section">Sistema</div>
+      <button class="navitem" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg><span class="label">Configurações</span></button>
+      <button class="navitem" data-open="installer"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="label">Instalar</span></button>
+      <div class="profile"><div class="avatar">N</div><div class="meta"><strong>Nexus OS</strong><small>Debian Live · amd64</small></div></div>
+    </aside>
+    <main class="main">
+      <section class="greeting">
+        <div>
+          <div class="eyebrow">NEXUS OS · sessão local</div>
+          <h1>Seu espaço, sem fronteiras.</h1>
+          <p class="lead">Um único workspace para IA local, dados públicos e ferramentas de pesquisa.</p>
+        </div>
+        <div class="date-chip">LOCAL SESSION &nbsp;·&nbsp; <span id="dateText">--</span></div>
+        <div class="search"><input id="searchInput" type="search" placeholder="Buscar módulos… (Ctrl+K)" aria-label="Buscar módulos"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="s-kbd">CTRL K</span></div>
+      </section>
+      <section class="grid" aria-label="Visão geral">
+        <article class="card welcome"><div class="welcome-content"><div class="eyebrow" style="color:#9ee2ca">NEXUS OS · AMD64</div><h2>Um sistema. Vários módulos.</h2><p>Initialize pelo USB para testar ou instale o desktop completo no computador. A instalação pelo Debian Live Installer pede confirmação antes de alterar o disco.</p><button class="button-primary" data-open="installer">Como instalar <span aria-hidden="true">→</span></button></div><div class="welcome-stat">DEBIAN LIVE · INSTALLABLE</div></article>
+        <article class="card network"><div class="card-head"><h3>Integrações</h3><span class="badge">MÓDULOS</span></div><div class="network-name">Local + fontes públicas</div><div class="network-sub">Cada módulo mostra seus requisitos e estado.</div><div class="network-sub" style="margin-top:18px">Nexus · Godseye · Saturn · OpenJarvis</div><div class="net-meta" style="margin-top:14px"><span>CONFIGURAÇÃO POR MÓDULO</span><span>4</span></div></article>
+        <div class="section-title"><h2>Seu toolkit</h2><button data-view="apps">Ver todos →</button></div>
+        <a class="card appcard" data-app="OpenJarvis" data-category="ia inteligência artificial local chat" href="https://github.com/open-jarvis/OpenJarvis" target="_blank" rel="noopener noreferrer"><div class="app-icon"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 9l-6.8 2.2L12 18l-2.2-6.8L3 9l6.8-2.2z"/></svg></div><h3>OpenJarvis</h3><p>IA pessoal local · configure pelo guia oficial</p></a>
+        <a class="card appcard" data-app="Godseye" data-category="mapa geoespacial dados públicos" href="http://127.0.0.1:4173/"><div class="app-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div><h3>Godseye</h3><p>Painel local · feeds externos exigem internet</p></a>
+        <a class="card appcard" data-app="Saturn Benchmark" data-category="saturn benchmark pesquisa sat tsp" href="http://127.0.0.1:8765/?autostart=1" target="_blank" rel="noopener noreferrer"><div class="app-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="8.6" ry="3.1" fill="none"/></svg></div><h3>Saturn Benchmark</h3><p>Execute antes pelo menu Aplicativos · loopback</p></a>
+        <article class="card appcard" data-app="Kali Hyper-V Launcher" data-category="windows kali hyper-v vm companion"><div class="app-icon purple"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="5" height="5" rx="1.5"/><rect x="14" y="5" width="5" height="5" rx="1.5"/><rect x="5" y="14" width="5" height="5" rx="1.5"/><rect x="14" y="14" width="5" height="5" rx="1.5"/></svg></div><h3>Kali Hyper-V</h3><p>Companheiro Windows · não executa neste Linux</p></article>
+        <article class="card appcard" data-app="Debian Live Installer" data-category="instalador instalação amd64 sistema"><div class="app-icon blue"><svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div><h3>Instalar Nexus OS</h3><p>Escolha de disco e confirmação no instalador</p></article>
+        <div class="section-title"><h2>Sobre este workspace</h2><span class="label">ESTADO REAL</span></div>
+        <article class="card activity"><div class="card-head"><h3>O que já vem na ISO</h3><span class="label">AMD64</span></div><div class="activity-list"><div class="activity-row"><div class="activity-icon">N</div><div><strong>Desktop Nexus</strong><small>XFCE em português · sessão live instalável</small></div></div><div class="activity-row"><div class="activity-icon">◎</div><div><strong>Godseye</strong><small>Painel local · feeds externos dependem de internet</small></div></div><div class="activity-row"><div class="activity-icon">Σ</div><div><strong>Saturn</strong><small>Benchmark local de SAT e TSP · somente loopback</small></div></div></div></article>
+        <article class="card quick"><div class="card-head"><h3>Configurar integrações</h3><span class="label">ESCOLHA DO USUÁRIO</span></div><div class="toggle-list"><div class="toggle-row"><span>OpenJarvis<small>Instale do upstream e escolha o modelo local</small></span><button class="button-primary" data-open="openjarvis">Guia</button></div><div class="toggle-row"><span>Godseye<small>Feeds externos; algumas camadas exigem API key</small></span><button class="button-primary" data-open="godseye">Detalhes</button></div><div class="toggle-row"><span>Saturn<small>Abra no menu Aplicativos para iniciar localmente</small></span><button class="button-primary" data-open="saturn">Detalhes</button></div></div></article>
+      </section>
+    </main>
+    <aside class="side">
+      <div class="side-head"><h2>Projeto</h2><button class="iconbutton" data-open="installer" aria-label="Informações de instalação">ⓘ</button></div>
+      <div class="profile"><div class="avatar">N</div><div><strong>Nexus OS</strong><small>Debian Live · amd64</small></div></div>
+      <article class="sidecard"><div class="card-head" style="margin-bottom:4px"><h3>Módulos da suíte</h3><span class="label">ESTADO</span></div><div class="sysline"><span>Desktop + Saturn</span><b>na ISO</b></div><div class="sysline"><span>OpenJarvis</span><b>opcional</b></div><div class="sysline"><span>Godseye</span><b>na ISO</b></div><div class="sysline"><span>Kali Hyper-V</span><b>Windows</b></div></article>
+      <article class="sidecard security"><div class="card-head" style="margin-bottom:0"><h3>Privacidade</h3><span class="badge">LOCAL</span></div><p>Saturn aceita conexões apenas deste computador. Godseye usa feeds públicos de terceiros; confira as fontes e habilite só as camadas que deseja.</p></article>
+      <article class="sidecard"><div class="card-head" style="margin-bottom:10px"><h3>Instalação no PC</h3><span class="label">OPCIONAL</span></div><p>Use o atalho “Install Nexus OS” na sessão live. O instalador permite revisar o disco e as partições antes de confirmar.</p><button class="button-primary" data-open="installer">Ver instruções</button></article>
+      <div class="label" style="margin-top:auto;text-align:center">NEXUS OS · COMMUNITY PROJECT</div>
+    </aside>
+  </div>
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <button class="active" data-view="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
+    <button data-view="apps"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Apps</span></button>
+    <button data-view="network"><svg viewBox="0 0 24 24"><path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0m-5 4a2 2 0 0 1 2 0M12 20h.01"/></svg><span>Rede</span></button>
+    <button data-view="security"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>Segurança</span></button>
+  </nav>
+  <div class="bottom-bar"><span>● NEXUS WORKSPACE</span><span>OPENJARVIS · GODSEYE · SATURN</span><span>DEBIAN LIVE · AMD64</span></div>
+</div>
+<div class="notice" id="notice" role="status" aria-live="polite"></div><div class="modal-backdrop" id="modalBackdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">Workspace</h2><button class="close" id="modalClose" aria-label="Fechar">×</button></div><div class="modal-body" id="modalBody"></div></section></div>
+<div class="cmdpalette" id="cmdPalette" role="dialog" aria-modal="true" aria-labelledby="cmdTitle"><div class="cmdbox"><input id="cmdInput" type="text" placeholder="Comandos e módulos…" aria-label="Paleta de comandos"><div class="cmdlist" id="cmdList" role="listbox"></div></div></div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const notice = $('#notice');
+  const modalBackdrop = $('#modalBackdrop');
+  let noticeTimer;
+  function toast(text){ notice.textContent = text; notice.classList.add('show'); clearTimeout(noticeTimer); noticeTimer = setTimeout(() => notice.classList.remove('show'), 2300); }
+  function clock(){ const d = new Date(); const t = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); $('#clockTop').textContent = t; $('#clockMobile').textContent = t; $('#dateText').textContent = d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).toUpperCase(); }
+  clock(); setInterval(clock, 30000);
+  const themeKey = 'nexus-theme';
+  function applyTheme(t){ document.documentElement.dataset.theme = t; localStorage.setItem(themeKey, t); $('#themeToggle').textContent = t === 'light' ? '☾' : '◐'; }
+  applyTheme(localStorage.getItem(themeKey) || 'dark');
+  $('#themeToggle').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+  const sidebarKey = 'nexus-sidebar';
+  const sidebar = $('#sidebar');
+  function applySidebar(collapsed){ sidebar.classList.toggle('collapsed', collapsed); $('#sidebarToggle').textContent = collapsed ? '›' : '‹'; localStorage.setItem(sidebarKey, collapsed ? '1' : '0'); }
+  applySidebar(localStorage.getItem(sidebarKey) === '1');
+  $('#sidebarToggle').addEventListener('click', () => applySidebar(!sidebar.classList.contains('collapsed')));
+  function closeMenus(){ $$('.menu-panel').forEach(p => p.classList.remove('open')); $$('.menu-btn').forEach(b => b.setAttribute('aria-expanded','false')); }
+  $$('.menu').forEach(menu => {
+    const btn = menu.querySelector('.menu-btn'), panel = menu.querySelector('.menu-panel');
+    btn.addEventListener('click', e => { e.stopPropagation(); const open = panel.classList.contains('open'); closeMenus(); if(!open){ panel.classList.add('open'); btn.setAttribute('aria-expanded','true'); } });
+    panel.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { closeMenus(); handleAction(b.dataset.action || b.dataset.open); }));
+  });
+  document.addEventListener('click', closeMenus);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenus(); });
+  const views = {home:'.greeting', apps:'.appcard', network:'.network', security:'.security', settings:'.quick'};
+  function selectView(name){ $$('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name)); if(name === 'apps'){ $('#searchInput').focus(); document.querySelector('.section-title').scrollIntoView({behavior:'smooth',block:'center'}); } else if(views[name]) document.querySelector(views[name]).scrollIntoView({behavior:'smooth',block:'center'}); if(name === 'security' || name === 'settings') toast(name === 'security' ? 'Security Center — referência local sem telemetria' : 'Ajustes rápidos disponíveis abaixo'); }
+  $$('[data-view]').forEach(b => b.addEventListener('click', () => selectView(b.dataset.view)));
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
+  function openModal(id){ const appInfo = window.__appInfo; const x = appInfo[id] || appInfo.workspace; $('#modalTitle').textContent = x[0]; $('#modalBody').innerHTML = '<div class="app-icon">' + x[2] + '</div><p>' + x[1] + '</p><p class="mono" style="color:var(--mint);font-size:10px">INFORMAÇÕES DO MÓDULO</p>'; modalBackdrop.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function closeModal(){ modalBackdrop.classList.remove('show'); document.body.style.overflow = ''; }
+  $('#modalClose').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) closeModal(); });
+  const palette = $('#cmdPalette'), cmdInput = $('#cmdInput'), cmdList = $('#cmdList');
+  const cmdItems = [
+    {label:'Início', icon:'⌂', action:() => selectView('home')},
+    {label:'Aplicativos', icon:'▦', action:() => selectView('apps')},
+    {label:'Rede', icon:'◉', action:() => selectView('network')},
+    {label:'Segurança', icon:'⬡', action:() => selectView('security')},
+    {label:'Configurações', icon:'⚙', action:() => selectView('settings')},
+    {label:'OpenJarvis', icon:'✳', open:'openjarvis'},
+    {label:'Godseye', icon:'◎', open:'godseye'},
+    {label:'Saturn Benchmark', icon:'Σ', open:'saturn'},
+    {label:'Instalar Nexus OS', icon:'⬇', open:'installer'},
+    {label:'Alternar tema', icon:'◐', action:() => { applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); closePalette(); }},
+    {label:'Recolher sidebar', icon:'‹', action:() => { applySidebar(!sidebar.classList.contains('collapsed')); closePalette(); }}
+  ];
+  let filteredCmds = cmdItems;
+  function renderPalette(q){ const ql = q.trim().toLowerCase(); filteredCmds = cmdItems.filter(i => !ql || i.label.toLowerCase().includes(ql)); cmdList.innerHTML = filteredCmds.map((i,idx) => '<div class="cmditem" data-idx="'+idx+'" role="option"><div class="icon">'+i.icon+'</div><div><div>'+i.label+'</div></div></div>').join(''); cmdList.querySelectorAll('.cmditem').forEach(el => el.addEventListener('click', () => runCmd(filteredCmds[+el.dataset.idx]))); }
+  function runCmd(item){ if(item.open) openModal(item.open); else if(item.action) item.action(); closePalette(); }
+  function openPalette(){ palette.classList.add('show'); cmdInput.value=''; renderPalette(''); cmdInput.focus(); }
+  function closePalette(){ palette.classList.remove('show'); }
+  cmdInput.addEventListener('input', e => renderPalette(e.target.value));
+  cmdInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ const first = cmdList.querySelector('.cmditem'); if(first) runCmd(filteredCmds[+first.dataset.idx]); } });
+  const appCountEl = $('#appCount'); if(appCountEl) appCountEl.textContent = String($$('.appcard').length);
+  $('#cmdBtn').addEventListener('click', openPalette);
+  palette.addEventListener('click', e => { if(e.target === palette) closePalette(); });
+  document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); openPalette(); } });
+  function handleAction(a){ if(!a) return; if(a === 'shortcuts'){ toast('Atalhos: Ctrl+K paleta · Esc fecha · clique nas abas'); return; } if(a === 'about'){ openModal('workspace'); return; } if(a === 'home'||a==='apps'||a==='network'||a==='security'||a==='settings') selectView(a); }
+  $('#searchInput').addEventListener('input', e => { const q = e.target.value.trim().toLocaleLowerCase('pt-BR'); let found = 0; $$('.appcard').forEach(c => { const match = !q || (c.dataset.app + ' ' + c.dataset.category).toLocaleLowerCase('pt-BR').includes(q); c.hidden = !match; if(match) found++; }); if(q) toast(found ? found + ' ferramenta(s) encontrada(s)' : 'Nenhuma ferramenta encontrada'); });
+  window.__appInfo = {
+    Files:["Arquivos","O explorador de arquivos do XFCE está disponível pelo menu do sistema.","▤"],
+    Terminal:["Terminal","Use o terminal XFCE da sessão para comandos locais.","⌘"],
+    "Network Lab":["Network Lab","Ferramentas de rede são opcionais e devem ser usadas somente em sistemas que você está autorizado a avaliar.","⌁"],
+    "Security Center":["Security Center","Este hub não executa auditorias nem afirma o estado de segurança do computador.","⬡"],
+    workspace:["Nexus OS","Desktop Debian Live amd64 com instalador, Godseye local e Saturn. OpenJarvis é uma instalação opcional.","N"],
+    installer:["Instalar Nexus OS","Na sessão USB, abra o atalho Install Nexus OS. O Debian Live Installer permite escolher o disco e revisar as partições; confira cuidadosamente o destino antes de confirmar. A sessão live não altera o disco por si só.","⬇"],
+    openjarvis:["OpenJarvis","Plataforma upstream de IA pessoal local. A ISO inclui um atalho opcional que pede confirmação antes de executar o instalador oficial; runtime e modelo serão baixados. Escolha conscientemente o engine/modelo e leia o guia oficial de instalação.","✳"],
+    godseye:["Godseye","Painel geoespacial local servido em 127.0.0.1:4173. Os feeds vêm de terceiros e dependem de internet. Algumas integrações requerem chaves próprias. Dados contextuais podem estar incompletos ou atrasados.","◎"],
+    saturn:["Saturn Benchmark","Inicie Saturn pelo menu Aplicativos para abrir o servidor local; depois acesse 127.0.0.1:8765. O serviço foi projetado para loopback e não deve ser exposto à rede.","Σ"],
+    "Kali Hyper-V Launcher":["Kali Hyper-V Launcher","Utilitário complementar para Windows com Hyper-V. Ele continua no projeto, mas não pode ser executado no Nexus OS Linux.","▣"]
+  };
+  async function probeHealth(){ const dot = $('#healthServer'); if(!dot) return; try { const r = await fetch('http://127.0.0.1:8765/health', {mode:'no-cors', cache:'no-store'}); dot.classList.toggle('ok', true); dot.classList.remove('bad'); } catch(e){ dot.classList.remove('ok'); dot.classList.add('bad'); } }
+  probeHealth(); setInterval(probeHealth, 15000);
+  (function(){ const canvas = $('#bgCanvas'); if(!canvas) return; const ctx = canvas.getContext('2d'); let w, h, particles = [], reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; function resize(){ w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; particles = []; const n = Math.min(90, Math.floor((w*h)/18000)); for(let i=0;i<n;i++) particles.push({x:Math.random()*w, y:Math.random()*h, z:Math.random()*1+0.3, vx:(Math.random()-.5)*.15, vy:(Math.random()-.5)*.15, hue: Math.random()>.5 ? 160 : 200}); } resize(); window.addEventListener('resize', resize); if(reduced) return; let t = 0; function frame(){ t += .004; ctx.clearRect(0,0,w,h); const g = ctx.createRadialGradient(w*.5 + Math.sin(t)*60, h*.2 + Math.cos(t*.7)*40, 0, w*.5, h*.5, Math.max(w,h)*.8); g.addColorStop(0,'rgba(27,60,72,.35)'); g.addColorStop(1,'rgba(11,17,25,0)'); ctx.fillStyle = g; ctx.fillRect(0,0,w,h); for(const p of particles){ p.x += p.vx; p.y += p.vy; if(p.x < 0) p.x = w; if(p.x > w) p.x = 0; if(p.y < 0) p.y = h; if(p.y > h) p.y = 0; const depth = (Math.sin(t*2 + p.x*.003)*0.5 + 0.5) * p.z; const r = 1 + depth*2.2; const alpha = 0.12 + depth*0.3; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fillStyle = 'hsla('+p.hue+',70%,70%,'+alpha+')'; ctx.fill(); } for(let i=0;i<particles.length;i++){ for(let j=i+1;j<particles.length;j++){ const a=particles[i], b=particles[j]; const dx=a.x-b.x, dy=a.y-b.y; const d=Math.hypot(dx,dy); if(d < 110){ ctx.strokeStyle = 'rgba(125,245,200,'+(.06*(1-d/110))+')'; ctx.lineWidth=.6; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } } } requestAnimationFrame(frame); } requestAnimationFrame(frame); })();
+  const cursorGlow = document.querySelector('.cursor-glow');
+  if (cursorGlow && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;
+    window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function glowLoop(){ cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12; cursorGlow.style.transform = 'translate(' + (cx - 270) + 'px,' + (cy - 270) + 'px)'; requestAnimationFrame(glowLoop); })();
+  }
+})();
+</script>
+<style>
+#bootIntro{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(62% 58% at 50% 40%, rgba(18,44,40,.5), rgba(3,7,10,.96) 72%);opacity:1;transition:opacity 1.4s ease;pointer-events:none}
+#bootIntro.done{opacity:0}
+#bootEmblem{width:96px;height:96px;border-radius:50%;border:1px solid rgba(125,245,200,.55);box-shadow:0 0 70px rgba(125,245,200,.32), inset 0 0 34px rgba(103,232,249,.2);display:flex;align-items:center;justify-content:center;animation:bootPulse 2.2s ease-in-out infinite}
+#bootEmblem::before{content:"";width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #7df5c8, #67e8f9 58%, #8b7cf6)}
+@keyframes bootPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.09);opacity:1}}
+#bootWord{font-family:var(--font-mono);color:var(--mint);letter-spacing:.34em;text-indent:.34em;margin-top:30px;font-size:12px;animation:bootWord 2.2s ease forwards;animation-delay:.9s}
+@keyframes bootWord{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+<div id="bootIntro" role="status" aria-label="Nexus OS boot sequence">
+  <div style="text-align:center">
+    <div id="bootEmblem"></div>
+    <div id="bootWord">NEXUS</div>
+  </div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('bootIntro');
+  if(!el) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DUR = 5200;
+  function finish(){
+    el.classList.add('done');
+    window.setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1400);
+  }
+  if(reduce){ finish(); return; }
+  window.setTimeout(finish, DUR);
+})();
+</script>
+</body></html>

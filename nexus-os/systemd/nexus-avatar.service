@@ -1,0 +1,28 @@
+[Unit]
+Description=NEXUS Avatar 3D — interface local e IA offline
+Documentation=file:///home/Salles/LEIA-ME-NEXUS.txt
+After=network.target ollama.service
+Wants=ollama.service
+ConditionPathExists=/opt/nexus-os/avatar/server.py
+
+[Service]
+Type=simple
+User=Salles
+Group=Salles
+WorkingDirectory=/opt/nexus-os/avatar
+Environment=NEXUS_PERSONALITY_FILE=/etc/nexus-os/personality.json
+Environment=NEXUS_AVATAR_DATA=/var/lib/nexus-os/avatar
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/nexus-os/avatar/server.py
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/nexus-os
+RestrictAddressFamilies=AF_UNIX AF_INET
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

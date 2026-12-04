@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050c12">
+<title>NEXUS Avatar · IA local 3D</title>
+<link rel="icon" type="image/svg+xml" href="/nexus-avatar.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" role="img"><path d="M6 24 16 5l10 19h-4.6L16 13.3 10.6 24H6Z" fill="currentColor"/><circle cx="16" cy="24" r="2.2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">NEXUS <b>AVATAR</b></span>
+      <span class="tag">3D · LOCAL</span>
+    </div>
+    <div class="top-meta">
+      <span class="pill" id="engine-pill"><i></i><span id="engine">conectando…</span></span>
+      <span class="clock mono" id="clock">--:--</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="scene-panel" aria-label="Avatar tridimensional do NEXUS">
+      <div class="scene-head">
+        <div>
+          <span class="eyebrow">NÚCLEO COGNITIVO</span>
+          <h1 id="avatar-name">Nexus</h1>
+        </div>
+        <span class="state-badge" id="state-badge"><i></i><span id="state-label">EM ESPERA</span></span>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="scanline" aria-hidden="true"></div>
+        <div class="corner tl" aria-hidden="true"></div>
+        <div class="corner tr" aria-hidden="true"></div>
+        <div class="corner bl" aria-hidden="true"></div>
+        <div class="corner br" aria-hidden="true"></div>
+        <div class="orb-fallback" aria-hidden="true"><span></span></div>
+        <div class="scene-caption">
+          <span class="mono">RENDER · WEBGL</span>
+          <span class="mono" id="render-note">inicializando</span>
+        </div>
+      </div>
+
+      <div class="scene-foot">
+        <div class="stat"><small>MODELO</small><b id="model-name">qwen2.5:0.5b</b></div>
+        <div class="stat"><small>MEMÓRIA</small><b id="ram">—</b></div>
+        <div class="stat"><small>GLOBO 3D</small><b id="globe-state">—</b></div>
+      </div>
+
+      <div class="scene-actions">
+        <button class="btn ghost" id="open-globe" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>
+          Abrir God's Eye 3D
+        </button>
+        <button class="btn ghost" id="voice" type="button" aria-pressed="false" title="Ler as respostas em voz alta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10H5Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+          Voz: off
+        </button>
+      </div>
+    </section>
+
+    <section class="chat-panel" aria-label="Conversa com o NEXUS">
+      <div class="chat-head">
+        <div class="avatar-mini">N</div>
+        <div class="chat-id">
+          <strong id="chat-name">Nexus</strong>
+          <small>IA local · nada sai deste computador</small>
+        </div>
+        <span class="online" id="online"><i></i> online</span>
+      </div>
+
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+      <div class="suggestions" id="suggestions" aria-label="Sugestões">
+        <button type="button">Quem é você?</button>
+        <button type="button">Como está o sistema?</button>
+        <button type="button">O que é o God's Eye?</button>
+        <button type="button">Dica de segurança</button>
+      </div>
+
+      <form class="composer" id="chat-form" autocomplete="off">
+        <label class="sr-only" for="input">Mensagem para o NEXUS</label>
+        <textarea id="input" rows="1" maxlength="2000" placeholder="Fale com o NEXUS…"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Enviar mensagem" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-5.5 16-3-6.5L4 12Z"/><path d="m11.5 13.5 4-4"/></svg>
+        </button>
+      </form>
+
+      <div class="chat-foot">
+        <span>Enter envia · Shift+Enter quebra linha</span>
+        <button type="button" id="clear">Limpar conversa</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span><i class="dot" id="dot-ollama"></i> Ollama <b id="ollama-text">verificando</b></span>
+    <span><i class="dot" id="dot-globe"></i> God's Eye <b id="globe-text">verificando</b></span>
+    <span class="hint">Um app 3D por vez mantém a fluidez em 2 GB de RAM.</span>
+  </footer>
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

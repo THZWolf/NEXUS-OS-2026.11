@@ -1,0 +1,27 @@
+[Unit]
+Description=God's Eye View 3D — globo local (Cesium)
+Documentation=file:///home/Salles/LEIA-ME-NEXUS.txt
+After=network.target
+ConditionPathExists=/var/lib/nexus-os/godseye/dist/index.html
+
+[Service]
+Type=simple
+User=Salles
+Group=Salles
+WorkingDirectory=/var/lib/nexus-os/godseye
+Environment=GODSEYE_ROOT=/var/lib/nexus-os/godseye/dist
+Environment=HOST=127.0.0.1
+Environment=PORT=3001
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/nexus-os/godseye-server.py
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_UNIX AF_INET
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

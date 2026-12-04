@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">Avatar NEXUS</title>
+  <defs>
+    <radialGradient id="core" cx="38%" cy="30%" r="72%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".26" stop-color="#b2f3dd"/>
+      <stop offset=".62" stop-color="#3ccdb1"/>
+      <stop offset="1" stop-color="#0a4b52"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#72e0c1" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="#b2f3dd"/>
+      <stop offset="1" stop-color="#86b9ff" stop-opacity=".1"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#06121a" stroke="#1c3b43" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="34" fill="#3ccdb1" opacity=".4" filter="url(#blur)"/>
+  <circle cx="64" cy="64" r="26" fill="url(#core)"/>
+  <circle cx="64" cy="64" r="26" fill="none" stroke="#b2f3dd" stroke-opacity=".55" stroke-width="1"/>
+  <ellipse cx="64" cy="64" rx="47" ry="17" fill="none" stroke="url(#ring)" stroke-width="2" transform="rotate(-24 64 64)"/>
+  <ellipse cx="64" cy="64" rx="42" ry="13" fill="none" stroke="#86b9ff" stroke-opacity=".5" stroke-width="1" transform="rotate(38 64 64)"/>
+  <circle cx="104" cy="46" r="3.2" fill="#b2f3dd"/>
+  <circle cx="24" cy="82" r="2.2" fill="#86b9ff"/>
+  <circle cx="44" cy="100" r="1.6" fill="#72e0c1" opacity=".8"/>
+</svg>

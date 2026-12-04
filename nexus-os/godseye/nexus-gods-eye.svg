@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">God's Eye View</title>
+  <defs>
+    <radialGradient id="globe" cx="36%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#1d5f63"/>
+      <stop offset=".7" stop-color="#0c2b35"/>
+      <stop offset="1" stop-color="#07161f"/>
+    </radialGradient>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#06121a" stroke="#1c3b43" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="45" fill="#3ccdb1" opacity=".18" filter="url(#g)"/>
+  <circle cx="64" cy="64" r="38" fill="url(#globe)" stroke="#3f9c93" stroke-width="1.4"/>
+  <ellipse cx="64" cy="64" rx="16" ry="38" fill="none" stroke="#72e0c1" stroke-opacity=".85" stroke-width="1.1"/>
+  <ellipse cx="64" cy="64" rx="30" ry="38" fill="none" stroke="#72e0c1" stroke-opacity=".3" stroke-width="1"/>
+  <path d="M26 64h76M32 46h64M32 82h64" fill="none" stroke="#8fd9cf" stroke-opacity=".5" stroke-width="1"/>
+  <circle cx="64" cy="64" r="45" fill="none" stroke="#72e0c1" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2 6"/>
+  <path d="M64 12v8M64 108v8M12 64h8M108 64h8" stroke="#b2f3dd" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="90" cy="42" r="4.2" fill="#ffbd70"/>
+  <circle cx="90" cy="42" r="8" fill="none" stroke="#ffbd70" stroke-opacity=".3" stroke-width="1"/>
+</svg>
