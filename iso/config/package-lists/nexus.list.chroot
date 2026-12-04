@@ -1,0 +1,47 @@
+# Minimal Debian live desktop and basic, authorized diagnostics.
+# No Kali repositories or unreviewed third-party packages are added.
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+apparmor
+clamav
+xfce4
+xfce4-terminal
+lightdm
+lightdm-gtk-greeter
+xorg
+xserver-xorg
+dbus-x11
+polkitd
+accountsservice
+network-manager
+network-manager-gnome
+firefox-esr
+python3
+python3-fastapi
+python3-uvicorn
+python3-pydantic
+python3-cryptography
+nodejs
+docker.io
+postgresql
+lynis
+libhtp2/bookworm-backports
+suricata/bookworm-backports
+yara
+ca-certificates
+curl
+less
+nano
+locales
+keyboard-configuration
+fonts-dejavu-core
+# Explicit common hardware firmware replaces live-build's obsolete Contents scan.
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics

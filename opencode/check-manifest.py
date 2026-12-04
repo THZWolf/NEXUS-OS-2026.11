@@ -1,0 +1,5 @@
+content = open("/mnt/d/submission.zip/NEXUS/nexus-os/bootstrap/MANIFEST.md", encoding="utf-8").read().lower()
+print("depend in content:", "depend" in content)
+print("independente in content:", "independente" in content)
+idx = content.find("depend")
+print("context:", repr(content[idx:idx+30]) if idx >= 0 else "NOT FOUND")

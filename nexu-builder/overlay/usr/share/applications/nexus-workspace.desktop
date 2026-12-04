@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nexus Workspace
+Comment=Open the Nexus OS convergent local workspace
+Exec=firefox-esr file:///usr/share/nexus-os/workspace.html
+Icon=nexus-dragon-mage
+Terminal=false
+Categories=System;Utility;

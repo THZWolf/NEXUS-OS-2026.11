@@ -1,0 +1,29 @@
+#!/bin/sh
+# Debian Live configuration; see https://live-team.pages.debian.net/live-manual/
+set -eu
+
+lb config noauto \
+  --ignore-system-defaults \
+  --build-with-chroot false \
+  --mode debian \
+  --distribution bookworm \
+  --mirror-bootstrap "https://deb.debian.org/debian/" \
+  --mirror-chroot "https://deb.debian.org/debian/" \
+  --mirror-binary "https://deb.debian.org/debian/" \
+  --backports true \
+  --parent-mirror-chroot-backports "http://deb.debian.org/debian/" \
+  --parent-mirror-binary-backports "http://deb.debian.org/debian/" \
+  --mirror-chroot-backports "http://deb.debian.org/debian/" \
+  --mirror-binary-backports "http://deb.debian.org/debian/" \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --security false \
+  --binary-images iso-hybrid \
+  --debian-installer false \
+  --bootappend-live "boot=live components username=nexus hostname=nexus locales=pt_BR.UTF-8 keyboard-layouts=br" \
+  --firmware-chroot false \
+  --firmware-binary false \
+  --apt-recommends false \
+  --apt-options "--yes -oAcquire::Retries=3" \
+  --iso-application "Nexus OS Community Preview" \
+  --iso-publisher "Nexus OS community project" \
+  --iso-volume "NEXUS_OS"

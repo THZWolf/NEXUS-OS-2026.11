@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nexus OS Preview
+Comment=Open the local Nexus convergent workspace prototype
+Exec=firefox-esr file:///usr/share/nexus-os/index.html
+Icon=applications-internet
+Terminal=false
+Categories=Network;Utility;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Saturn Benchmark
+Comment=Run local SAT and TSP research benchmark on loopback
+Exec=env SATURN_PORT=8767 /usr/bin/python3 /usr/share/nexus-os/sat_bench.py
+Icon=utilities-system-monitor
+Terminal=true
+Categories=Development;Science;

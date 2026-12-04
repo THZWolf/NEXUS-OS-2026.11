@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packages": [
+    "nexus-avatar",
+    "nexus-server"
+  ],
+  "theme": "cyan",
+  "icon": "dragon-mage",
+  "personality": {
+    "name": "Nexus",
+    "language": "pt-BR",
+    "tone": "claro, respeitoso e objetivo"
+  }
+}

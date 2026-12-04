@@ -1,0 +1,11 @@
+[Unit]
+Description=NEXUS OS Automated Install
+After=local-fs.target network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'sleep 15; if [ -f /run/live/medium/nexus-bootstrap/nexus-autoinstall.sh ]; then bash /run/live/medium/nexus-bootstrap/nexus-autoinstall.sh /dev/sda > /var/log/nexus-autoinstall.log 2>&1; else echo "autoinstall not found" > /var/log/nexus-autoinstall.log; fi'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

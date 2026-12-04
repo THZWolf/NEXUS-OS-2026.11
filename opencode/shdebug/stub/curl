@@ -1,0 +1,9 @@
+#!/bin/sh
+out=""
+prev=""
+for arg in "$@"; do
+  if [ "$prev" = "-o" ]; then out="$arg"; fi
+  prev="$arg"
+done
+printf 'echo installer-ran\n' > "$out"
+: > "$(dirname "$0")/curl.called"

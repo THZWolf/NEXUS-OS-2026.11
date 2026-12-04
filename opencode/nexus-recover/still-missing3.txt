@@ -1,0 +1,8 @@
+b73ef1b4bbcc9e33909bea7cb1c9c3a7ca4f364f kali-hyperv-launcher/obj/Release/net10.0-windows/win-x64/KaliHyperVLauncher.GeneratedMSBuildEditorConfig.editorconfig
+cb4da1e397487588c6a90f526e4dbb122bd5ccd8 kali-hyperv-launcher/obj/project.nuget.cache
+d18fa125fbb854ae3338cd2663574768aedf5fe9 kali-hyperv-launcher/obj/Release/net10.0-windows/win-x64/KaliHyperVLauncher.csproj.FileListAbsolute.txt
+dcb6715dac2642624aee1a361bb198a455b7dd75 kali-hyperv-launcher/obj/Release/net10.0-windows/win-x64/KaliHyperVLauncher.dll
+904b790c642b32ba39247c770cbdf5881d8c35dc kali-hyperv-launcher/obj/Release/net10.0-windows/win-x64/KaliHyperVLauncher.csproj.CoreCompileInputs.cache
+ae374fb7a117798a299caacb4532cbdd1f293240 kali-hyperv-launcher/obj/Debug/net10.0-windows/win-x64/KaliHyperVLauncher.GeneratedMSBuildEditorConfig.editorconfig
+d26103214712058093d7b223c054d35c56a56c37 kali-hyperv-launcher/obj/Release/net10.0-windows/win-x64/KaliHyperVLauncher.pdb
+8284f1beee8a2090a2394172499f89231b9530af kali-hyperv-launcher/bin/Release/net10.0-windows/win-x64/KaliHyperVLauncher.deps.json

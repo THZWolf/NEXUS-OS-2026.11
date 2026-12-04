@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "packages": [
+    "open-jarvis"
+  ],
+  "theme": "cyan",
+  "icon": "dragon-mage",
+  "personality": {
+    "name": "Nexus",
+    "language": "pt-BR",
+    "tone": "claro, respeitoso e objetivo"
+  }
+}

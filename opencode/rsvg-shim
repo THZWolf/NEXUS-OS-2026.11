@@ -1,0 +1,12 @@
+#!/bin/bash
+# Compatibility shim: legacy rsvg CLI -> rsvg-convert.
+# live-build calls: rsvg [options] input.svg output.png
+args=("$@")
+n=${#args[@]}
+if [ "$n" -lt 2 ]; then
+    exec /usr/bin/rsvg-convert "$@"
+fi
+out=${args[$((n-1))]}
+in=${args[$((n-2))]}
+unset "args[$((n-1))]" "args[$((n-2))]"
+exec /usr/bin/rsvg-convert "${args[@]}" -o "$out" "$in"

@@ -1,0 +1,11 @@
+{
+  "name": "Nexus CLI",
+  "language": "pt-BR",
+  "tone": "claro e objetivo",
+  "theme": "amber",
+  "icon": "dragon-mage",
+  "avatar": {
+    "enabled": true,
+    "motion": "subtle"
+  }
+}

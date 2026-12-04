@@ -1,8 +1,53 @@
+# .NET build output (every project in this repository)
+**/bin/
+**/obj/
+*.user
+.vs/
+!nexu-builder/bin/
+!nexu-builder/bin/mksquashfs
+!nexu-builder/overlay/usr/local/bin/
+!nexu-builder/overlay/usr/local/bin/*
+
+# Test results
+TestResults/
+*.trx
+
+# Node
+node_modules/
+
+# ISO images, archives and installers produced by the build
+*.iso
+*.iso.sha256
+*.iso.sha512
+*.zip
+*.exe
+
+# VirtualBox machines
+*.vbox
+*.vbox-prev
+
+# Extracted ISO tree under iso/ (build leftovers). Sources stay tracked.
+/iso/*
+!/iso/.gitignore
+!/iso/README.md
+!/iso/VERSION
+!/iso/build.sh
+!/iso/build-netinst.sh
+!/iso/auto/
+!/iso/config/
+
+# Browser automation session output
+.playwright-mcp/
+
+# Python bytecode
 __pycache__/
-*.py[cod]
+*.pyc
+
+# Logs e metadados de sistema operacional
 *.log
 .DS_Store
 Thumbs.db
 desktop.ini
-node_modules/
 .venv/
+NEXUS--BETA-TESTE-V1-/
+nexus os project/

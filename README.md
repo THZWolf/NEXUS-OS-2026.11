@@ -1,114 +1,60 @@
-# NEXUS OS 2026.11
+# Nexus OS
 
-**Avatar 3D com IA local + God's Eye View (globo Cesium) — 100% offline.**
+NexusDesktopOS Security Edition is a defensive-focused Debian amd64 desktop with a Portuguese Security Center for protection, detection, incident response, recovery, privacy, and development. The live image excludes attack, credential-cracking, and wireless-intrusion packages and does not run scans or claim that a system has been audited. The separate Windows app hosts the Nexus dashboard, Godseye, Saturn, and optional OpenJarvis in one window; the Kali Hyper-V Launcher remains a separate utility.
 
-Este repositório reúne o módulo 3D do NEXUS OS 2026.11: um avatar holográfico que
-conversa por texto com um modelo local e um globo 3D servido na própria máquina.
-Nada sai do computador — sem nuvem, sem telemetria e sem chaves de API.
+## Conteúdo deste repositório
 
-![Avatar NEXUS 3D](docs/img/avatar-3d.png)
+Código-fonte, scripts, configuração, documentação e capturas do NEXUS OS 2026.11.
+O módulo 3D (Avatar + God's Eye) está documentado em
+[`docs/MODULO-3D.md`](./docs/MODULO-3D.md) e a VM de validação em
+[`docs/VM-NEXUS.md`](./docs/VM-NEXUS.md). Imagens ISO, instaladores `.exe`,
+caches e a pasta `Temp/` não são versionados; os scripts em `iso/` e
+`nexu-builder/` geram os artefatos de build.
 
-## Destaques
+## Included modules
 
-- **Avatar 3D** em Three.js com núcleo de partículas, anéis e estados
-  *em espera / ouvindo / pensando / falando*.
-- **Chat offline** com [`qwen2.5:0.5b`](https://ollama.com) via Ollama, mais
-  respostas locais instantâneas para identidade, status, segurança e globo.
-- **God's Eye View**: build de produção em Cesium servido em
-  `http://127.0.0.1:3001`, com a Terra renderizada e HUD tático.
-- **Serviços systemd** com autostart: `nexus-avatar.service` e `open-eye.service`.
-- **Instalador único** que copia apps, build, units, ícones, lançadores e atalhos,
-  instala o histórico em `/var/lib/nexus-os` e integra os links ao dashboard.
-- **Sem dependências Python externas**: apenas a biblioteca padrão (HTTP server,
-  proxy Ollama, fila de eventos).
+- **NexusDesktopOS Security Center** — Portuguese-language XFCE desktop, custom wallpaper, and a defensive dashboard that distinguishes installed modules from guidance.
+- **Defensive monitoring and recovery** — Lynis, Suricata, YARA, ClamAV, AppArmor, Firejail, Wireshark, tcpdump, and forensic tools. Sensors are not started or configured automatically.
+- **Security & Privacy / Home & Dev** — Tor, Torsocks, I2P, DNSCrypt Proxy, GPG, KeePassXC, Firefox ESR, Git, and Python. Network privacy services are not started or routed globally by default.
+- **OpenJarvis** — official upstream source is pinned as a Git submodule. The opt-in installer selects the local `chat-simple` preset (no agent tools); the runtime and model remain separate downloads.
+- **Godseye** — upstream source is pinned as a Git submodule, compiled into the ISO, and served with its API helper on loopback. Live feeds require internet access; certain overlays need user-supplied API keys.
+- **Avatar 3D e God's Eye locais** — núcleo holográfico com chat offline (Ollama `qwen2.5:0.5b`) em `http://127.0.0.1:8766` e o build do Godseye servido em `http://127.0.0.1:3001` por serviços systemd, sem Node em execução. Detalhes em [`nexus-os/AVATAR-E-GODSEYE.md`](./nexus-os/AVATAR-E-GODSEYE.md).
+- **Saturn** — local SAT/TSP research benchmark, bundled into the ISO and limited to loopback.
+- **NexusDesktopOS for Windows** — single-click Windows setup in `nexus-setup/NexusDesktopOS-Security-Setup-2026.10.exe`; opens the Security Center, Nexus Workspace, and Windows-capable modules directly on the host.
+- **Kali Hyper-V Launcher** — Windows-only companion in `kali-hyperv-launcher/`, for creating a Kali VM on a Windows Hyper-V host. It is not part of the Linux image.
 
-![God's Eye View 3D](docs/img/gods-eye-3d.png)
-
-## Arquitetura
-
-| Componente | Porta | Serviço | Código |
-|---|---|---|---|
-| Avatar NEXUS (núcleo 3D + chat) | `8766` | `nexus-avatar.service` | [`nexus-os/avatar/`](nexus-os/avatar) |
-| God's Eye View (globo Cesium) | `3001` | `open-eye.service` | [`nexus-os/godseye/`](nexus-os/godseye) |
-| Dashboard NEXUS OS | — | estático | [`nexus-os/index.html`](nexus-os/index.html) |
-
-O avatar responde instantaneamente a intenções comuns e usa o Ollama apenas para
-perguntas abertas. O globo é o build de produção do God's Eye (`dist/`) servido
-por um HTTP server mínimo, com SPA fallback, MIME e cache — sem Node em execução.
-
-## Requisitos
-
-- Linux (testado em Debian 13 / NEXUS OS 2026.11, XFCE e Firefox ESR)
-- Python 3.9+
-- [Ollama](https://ollama.com) ativo em `127.0.0.1:11434` com `qwen2.5:0.5b`
-- Build do God's Eye em `/home/Salles/gods-eye-view/dist` (ou ajuste no instalador)
-- 2 GB de RAM são suficientes para **um** app 3D por vez
-
-## Instalação
+This repository integrates both upstream projects as pinned submodules; it does not claim ownership of their code. Refer to each upstream project for its license, dependencies, and update policy. Initialize the submodules after cloning:
 
 ```sh
-git clone https://github.com/THZWolf/NEXUS-OS-2026.11.git
-cd NEXUS-OS-2026.11
-sudo bash nexus-os/install-avatar-godseye.sh
+git submodule update --init --recursive
 ```
 
-O instalador:
+## Windows native desktop app
 
-1. copia o avatar para `/opt/nexus-os/avatar/`;
-2. copia o build do globo para `/var/lib/nexus-os/godseye/dist/`;
-3. instala e habilita as duas units systemd;
-4. cria ícones, lançadores e atalhos na área de trabalho;
-5. adiciona os links de Avatar e God's Eye ao dashboard;
-6. acrescenta a seção de uso ao guia do usuário.
+Run `nexus-setup/NexusDesktopOS-Security-Setup-2026.10.exe`, select a folder on C: or D:, and click Install. The setup installs the x86/x64 desktop app, Security Center, Nexus Workspace, and local module runtimes. Godseye and Saturn run on loopback and their pages stay inside the app. OpenJarvis setup is opt-in and requires its upstream Windows prerequisites. The Linux-only defensive modules require the Debian ISO. Microsoft Edge WebView2 Runtime is required to display embedded module pages.
 
-## Uso
+## Install or rebuild the x86_64 ISO
 
-- Área de trabalho → **Avatar NEXUS** ou **God's Eye View 3D**.
-- Ou abra <http://127.0.0.1:8766> e <http://127.0.0.1:3001>.
-- `http://127.0.0.1:8766/api/status` mostra RAM, uptime, Ollama e globo.
-- Histórico do avatar: `/var/lib/nexus-os/avatar/events.jsonl` (local).
+The previous installer remains [NexusOS-13.7.0-amd64.iso](./iso/NexusOS-13.7.0-amd64.iso). Build the defensive live desktop as `iso/NexusDesktopOS-Security-2026.11-amd64.hybrid.iso` on an amd64 Debian host with at least 20 GB free space. The ISO release version is recorded in [`iso/VERSION`](./iso/VERSION), and each build writes a SHA-256 sidecar and build-information file beside the ISO.
 
-## Validação nesta VM
+To build the full desktop, initialize submodules and install `live-build`, `debian-archive-keyring`, `dctrl-tools`, `squashfs-tools`, `syslinux-common`, `xorriso`, `perl`, `git`, `nodejs`, and `npm`, then run `sudo sh ./nexu-builder/build-iso.sh` from the project root. This requires an amd64 Linux host, root privileges, and network access. For the smaller network installer instead, keep the verified base image at `iso/base/debian-13.7.0-amd64-netinst.iso` and run:
 
-- Chat local (identidade/status): **0 ms**, sem tocar no modelo.
-- Modelo `qwen2.5:0.5b` (CPU, 2 GB): **8 s** com modelo carregado e **28 s** a frio.
-- Globo Cesium renderizando a Terra no Firefox ESR (WebGL por software).
-- Reboot completo da VM: os dois serviços subiram sozinhos (`enabled`/`active`).
-
-## Estrutura
-
-```
-nexus-os/
-  avatar/            app 3D (HTML/CSS/JS + Three.js) e servidor do chat
-  godseye/           servidor estático do build Cesium
-  systemd/           nexus-avatar.service, open-eye.service
-  launchers/         ícones, lançadores e atalhos .desktop
-  core/              protocolo local, criptografia de login, runtime híbrido
-  language/          NHL (NEXUS Harmony Language)
-  ai/                personalidade do avatar
-  ui/                assistente de instalação
-  bootstrap/         instalador do sistema
-  install-avatar-godseye.sh
-  patch-dashboard-3d.py
-docs/
-  img/               capturas de tela
-  VM-NEXUS.md        configuração da VM de validação
+```sh
+cd iso
+sh ./build-netinst.sh
 ```
 
-## Limitações
+The 2026.11 live image is a hybrid BIOS/MBR ISO and does not include a UEFI boot entry. The netinst variant downloads the desktop and selected defensive packages during installation; OpenJarvis runtime/model downloads remain optional. The live image does not include the separate Kali tool catalog.
 
-- A VM de referência tem 2 GB de RAM e WebGL por software: use **um app 3D por
-  vez** e espere a primeira resposta do modelo (20–60 s a frio).
-- O God's Eye depende de tiles/feeds externos quando online; a interface e o
-  globo base funcionam localmente.
-- Este repositório contém o módulo 3D e o código do NEXUS OS presente nesta
-  árvore; a imagem ISO e os artefatos de build ficam no repositório principal
-  da organização.
+## Configure optional modules
 
-## Créditos e licenças
+- **OpenJarvis:** select **Install OpenJarvis AI** from Applications to run the official installer after an explicit confirmation, or follow [its upstream README](https://github.com/open-jarvis/OpenJarvis). The opt-in setup chooses the upstream `chat-simple` preset, without agent tools. Runtime and models are not installed by the OS installer; local inference needs suitable CPU/GPU memory.
+- **Godseye:** open it from the Nexus module hub or Applications menu. It is a local static frontend that visualizes third-party feeds; some services require user-provided keys. Feed availability and terms are controlled by their providers.
+- **Saturn:** open the Saturn Benchmark desktop entry. Its server binds to `127.0.0.1:8765` and opens the local UI; it does not expose the benchmark to the network.
+- **Kali Hyper-V Launcher:** optional separate Windows utility; it is not required by Nexus Desktop.
 
-- [Three.js](https://threejs.org) — MIT (vendorizado em `nexus-os/avatar/three.module.js`).
-- [CesiumJS](https://cesium.com/platform/cesiumjs/) e o projeto God's Eye View —
-  consulte os respectivos repositórios e licenças.
-- [Ollama](https://ollama.com) e `qwen2.5:0.5b` — consulte as licenças dos projetos.
-- NEXUS OS 2026.11 — código deste repositório.
+## Status and limitations
+
+The generated [NexusDesktopOS network installer](./iso/NexusDesktopOS-Security-2026.10-amd64-netinst.iso) and its SHA-512 sidecar are included in `iso/`. Its BIOS and UEFI boot entries and SHA-512 checksum were checked; the installation flow still needs validation on physical x86_64 hardware. The full live desktop build is configured separately and requires a native Debian amd64 build host. Godseye depends on changing external feeds. OpenJarvis runtime/model installation remains a separate opt-in setup step.
+
+Use geospatial and diagnostic data only for lawful, authorized purposes. Nexus OS does not provide identity tracking or a surveillance service.

@@ -1,0 +1,9 @@
+--- a/index.mjs
++++ b/index.mjs
+@@ -6,2 +6,3 @@
+ const PORT = Number(process.env.PORT) || 3001;
++const HOST = process.env.HOST || '127.0.0.1';
+ const DIST_DIR = path.resolve(process.cwd(), 'dist');
+@@ -77,1 +78,1 @@
+-server.listen(PORT, () => {
++server.listen(PORT, HOST, () => {

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "packages": [
+    "nexus-server",
+    "open-jarvis"
+  ],
+  "theme": "amber",
+  "icon": "dragon-mage",
+  "personality": {
+    "name": "Nexus CLI",
+    "tone": "claro e objetivo"
+  }
+}

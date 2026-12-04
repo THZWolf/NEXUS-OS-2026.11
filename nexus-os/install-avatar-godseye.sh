@@ -19,11 +19,14 @@ echo "==> parando serviços antigos"
 systemctl stop nexus-avatar.service open-eye.service >/dev/null 2>&1 || true
 
 echo "==> instalando aplicativo do avatar"
-install -d -m 0755 /opt/nexus-os/avatar
+rm -rf /opt/nexus-os/avatar/nexus_avatar /opt/nexus-os/avatar/js
+install -d -m 0755 /opt/nexus-os/avatar/nexus_avatar /opt/nexus-os/avatar/js
 install -m 0644 \
   "$SRC/avatar/index.html" "$SRC/avatar/app.js" "$SRC/avatar/styles.css" \
   "$SRC/avatar/three.module.js" "$SRC/avatar/nexus-avatar.svg" \
   /opt/nexus-os/avatar/
+install -m 0644 "$SRC/avatar/nexus_avatar/"*.py /opt/nexus-os/avatar/nexus_avatar/
+install -m 0644 "$SRC/avatar/js/"*.js /opt/nexus-os/avatar/js/
 install -m 0755 "$SRC/avatar/server.py" /opt/nexus-os/avatar/server.py
 
 echo "==> instalando servidor do globo 3D"

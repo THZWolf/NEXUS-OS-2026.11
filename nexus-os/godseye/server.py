@@ -37,36 +37,78 @@ CACHEABLE_PREFIXES = (
     "/data/",
 )
 
+# Endpoint de telemetria de depuração usado pelo próprio app (sendBeacon).
+DEBUG_LOG_PATH = "/api/realtime/debug-log"
+MAX_DEBUG_BODY = 64 * 1024
+
+
+def is_cacheable(path: str) -> bool:
+    return path.startswith(CACHEABLE_PREFIXES)
+
 
 class GodseyeHandler(SimpleHTTPRequestHandler):
-    server_version = "NexusGodseye/1.0"
+    server_version = "NexusGodseye/2.0"
     protocol_version = "HTTP/1.1"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def _health_body(self) -> bytes:
+        return json.dumps(
+            {"status": "ok", "app": "godseye", "root": str(ROOT)},
+            ensure_ascii=False,
+        ).encode("utf-8")
+
+    def _send_health(self) -> None:
+        body = self._health_body()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def do_GET(self) -> None:  # noqa: N802
-        path = urllib.parse.urlparse(self.path).path
-        if path == "/health":
-            body = json.dumps(
-                {"status": "ok", "app": "godseye", "root": str(ROOT)},
-                ensure_ascii=False,
-            ).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            if self.command != "HEAD":
-                self.wfile.write(body)
+        if urllib.parse.urlparse(self.path).path == "/health":
+            self._send_health()
             return
         super().do_GET()
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        if urllib.parse.urlparse(self.path).path == "/health":
+            self._send_health()
+            return
+        super().do_HEAD()
+
+    def _discard_body(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            length = 0
+        if 0 < length <= MAX_DEBUG_BODY:
+            try:
+                self.rfile.read(length)
+            except OSError:
+                pass
+        elif length > MAX_DEBUG_BODY:
+            self.close_connection = True
+
+    def do_POST(self) -> None:  # noqa: N802
+        if urllib.parse.urlparse(self.path).path == DEBUG_LOG_PATH:
+            self._discard_body()
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+        self.send_error(501, "Unsupported method")
 
     def end_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         path = urllib.parse.urlparse(self.path).path
-        if path.startswith(CACHEABLE_PREFIXES):
+        if is_cacheable(path):
             self.send_header("Cache-Control", "public, max-age=86400")
         else:
             self.send_header("Cache-Control", "no-cache")
