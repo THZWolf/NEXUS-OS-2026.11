@@ -198,6 +198,10 @@ function openGlobe() {
   window.open('http://127.0.0.1:3001/', '_blank', 'noopener');
 }
 
+function openDashboard() {
+  window.open('/dashboard', '_blank', 'noopener');
+}
+
 async function clearConversation() {
   if (chat.busy) return;
   try {
@@ -242,6 +246,7 @@ function bindUI() {
   ui.clear.addEventListener('click', clearConversation);
   ui.voice.addEventListener('click', toggleVoice);
   ui.openGlobe.addEventListener('click', openGlobe);
+  if (ui.openDashboard) ui.openDashboard.addEventListener('click', openDashboard);
 }
 
 export function initChat() {

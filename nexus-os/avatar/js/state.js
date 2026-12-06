@@ -19,6 +19,7 @@ export const ui = {
   clear: $('clear'),
   voice: $('voice'),
   openGlobe: $('open-globe'),
+  openDashboard: $('open-dashboard'),
   stateBadge: $('state-badge'),
   stateLabel: $('state-label'),
   clock: $('clock'),

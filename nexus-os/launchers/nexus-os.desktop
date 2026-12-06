@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXUS OS
+GenericName=Dashboard NEXUS
+Comment=Abrir o dashboard ao vivo do NEXUS OS
+Exec=/usr/local/bin/nexus-dashboard
+Icon=/usr/share/nexus/nexus-logo.svg
+Terminal=false
+Categories=Utility;X-Nexus;
+Keywords=nexus;workspace;dashboard;status;
+StartupNotify=true

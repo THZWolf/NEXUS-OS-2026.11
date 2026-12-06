@@ -9,8 +9,17 @@ import threading
 import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from . import config, history, ollama, personality, quick_replies, status
+from . import (
+    config,
+    diagnostics,
+    history,
+    ollama,
+    personality,
+    quick_replies,
+    status,
+)
 from .util import now_iso
 
 
@@ -109,10 +118,12 @@ class AvatarHandler(BaseHTTPRequestHandler):
 
     def _origin_ok(self) -> bool:
         origin = (self.headers.get("Origin") or "").strip().lower()
-        return origin in (
-            "",
-            f"http://127.0.0.1:{config.PORT}",
-            f"http://localhost:{config.PORT}",
+        if not origin:
+            return True
+        parsed = urlsplit(origin)
+        return (
+            parsed.scheme in ("http", "https")
+            and parsed.hostname in ("127.0.0.1", "localhost")
         )
 
     def _body_json(self) -> dict:
@@ -152,6 +163,12 @@ class AvatarHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/history":
             self._json(200, {"messages": history.read_history()})
+            return
+        if path == "/api/diagnostics":
+            self._diagnostics()
+            return
+        if path in ("/dashboard", "/dashboard.html"):
+            self._dashboard()
             return
         static = resolve_static(path)
         if static is None:
@@ -193,6 +210,26 @@ class AvatarHandler(BaseHTTPRequestHandler):
             return
         self._json(200, {"ok": True})
 
+    def _diagnostics(self) -> None:
+        try:
+            report = diagnostics.collect()
+        except Exception as exc:  # noqa: BLE001 - diagnóstico nunca derruba o servidor
+            self._error(500, f"Falha ao executar o diagnóstico: {exc}")
+            return
+        self._json(200, report)
+
+    def _dashboard(self) -> None:
+        try:
+            body = config.DASHBOARD_FILE.read_bytes()
+        except OSError:
+            self._error(
+                404,
+                "Dashboard não encontrado. Rode o instalador do módulo 3D para "
+                f"integrá-lo em {config.DASHBOARD_FILE}.",
+            )
+            return
+        self._send(200, body, "text/html; charset=utf-8")
+
     def _chat(self) -> None:
         try:
             data = self._body_json()
@@ -213,6 +250,7 @@ class AvatarHandler(BaseHTTPRequestHandler):
                 {
                     "reply": local,
                     "model": "nexus-local",
+                    "source": "local",
                     "elapsed_ms": 0,
                     "ts": now_iso(),
                 },
@@ -221,6 +259,9 @@ class AvatarHandler(BaseHTTPRequestHandler):
 
         try:
             reply, elapsed_ms = ollama.ask_ollama(messages)
+        except ollama.ModelBusyError as exc:
+            self._error(503, str(exc))
+            return
         except urllib.error.HTTPError as exc:
             detail = ""
             try:
@@ -248,6 +289,7 @@ class AvatarHandler(BaseHTTPRequestHandler):
             {
                 "reply": reply,
                 "model": config.MODEL,
+                "source": "model",
                 "elapsed_ms": elapsed_ms,
                 "ts": now_iso(),
             },
@@ -263,11 +305,14 @@ def main() -> int:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer((config.HOST, config.PORT), AvatarHandler)
     server.daemon_threads = True
+    server.request_queue_size = 16
     print(
         f"avatar: http://{config.HOST}:{config.PORT} (modelo {config.MODEL})",
         file=sys.stderr,
         flush=True,
     )
+    if config.WARM_ON_START:
+        threading.Thread(target=ollama.warm_model, daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -1,0 +1,5 @@
+#!/bin/bash
+# NEXUS OS — diagnóstico local do avatar, globo, Ollama, RAM e disco.
+set -u
+export PYTHONPATH="/opt/nexus-os/avatar${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m nexus_avatar.doctor "$@"

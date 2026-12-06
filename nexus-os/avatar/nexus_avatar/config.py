@@ -22,11 +22,21 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_PORT = int(os.environ.get("OLLAMA_PORT", "11434"))
 MODEL = os.environ.get("NEXUS_AVATAR_MODEL", "qwen2.5:0.5b")
 GODSEYE_PORT = int(os.environ.get("NEXUS_GODSEYE_PORT", "3001"))
+DASHBOARD_FILE = Path(
+    os.environ.get("NEXUS_DASHBOARD_FILE", "/opt/nexus-os/index.html")
+)
+WARM_ON_START = os.environ.get("NEXUS_AVATAR_WARM", "1").strip().lower() not in (
+    "0",
+    "false",
+    "no",
+    "off",
+)
 
 MAX_BODY = 64 * 1024
 MAX_MESSAGE_CHARS = 500
 MAX_HISTORY_MESSAGES = 4
-REQUEST_TIMEOUT = 240
+REQUEST_TIMEOUT = 90
+MODEL_BUSY_TIMEOUT = 8
 KEEP_ALIVE = "20m"
 EVENTS_MAX_BYTES = 1_000_000
 

@@ -1,0 +1,14 @@
+#!/bin/bash
+# NEXUS OS — abre o dashboard ao vivo no navegador local.
+set -u
+
+URL="http://127.0.0.1:8766/dashboard"
+for _ in $(seq 1 20); do
+  if curl -sf --max-time 1 "http://127.0.0.1:8766/health" >/dev/null 2>&1; then
+    exec firefox-esr --new-tab "$URL"
+  fi
+  sleep 0.5
+done
+
+notify-send "NEXUS OS" "O serviço do Avatar está offline. Verifique: systemctl status nexus-avatar" 2>/dev/null || true
+exit 1

@@ -11,7 +11,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from nexus_avatar import config, history, status, web
+from nexus_avatar import config, history, ollama, status, web
 
 FAKE_STATUS = {
     "status": "ok",
@@ -88,6 +88,7 @@ class WebTests(unittest.TestCase):
         code, headers, body = self._request("/")
         self.assertEqual(code, 200)
         self.assertIn(b'id="scene"', body)
+        self.assertIn(b'id="open-dashboard"', body)
         self.assertTrue(headers["Content-Type"].startswith("text/html"))
         code, headers, body = self._request("/js/scene.js")
         self.assertEqual(code, 200)
@@ -107,6 +108,42 @@ class WebTests(unittest.TestCase):
         self.assertIn("accent", data)
         self.assertIn("model", data)
 
+    @mock.patch.object(
+        web.diagnostics,
+        "collect",
+        return_value={"status": "ok", "checks": [], "summary": "ok"},
+    )
+    def test_diagnostics_endpoint(self, _collect: mock.Mock) -> None:
+        code, data = self._json("/api/diagnostics")
+        self.assertEqual(code, 200)
+        self.assertEqual(data["status"], "ok")
+        _collect.assert_called_once()
+
+    def test_dashboard_route_serves_html(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "index.html"
+            path.write_text("<html><body>dashboard</body></html>", encoding="utf-8")
+            with mock.patch.object(config, "DASHBOARD_FILE", path):
+                code, headers, body = self._request("/dashboard")
+                self.assertEqual(code, 200)
+                self.assertIn(b"dashboard", body)
+                self.assertTrue(headers["Content-Type"].startswith("text/html"))
+
+    def test_dashboard_missing_returns_404(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(
+                config, "DASHBOARD_FILE", Path(tmp) / "missing.html"
+            ):
+                code, data = self._json("/dashboard")
+        self.assertEqual(code, 404)
+        self.assertIn("error", data)
+
+    def test_dashboard_script_is_served(self) -> None:
+        code, headers, body = self._request("/js/dashboard.js")
+        self.assertEqual(code, 200)
+        self.assertIn(b"api/diagnostics", body)
+        self.assertTrue(headers["Content-Type"].startswith("text/javascript"))
+
     def test_chat_uses_local_reply_and_records_history(self) -> None:
         code, data = self._json(
             "/api/chat",
@@ -115,12 +152,27 @@ class WebTests(unittest.TestCase):
         )
         self.assertEqual(code, 200)
         self.assertEqual(data["model"], "nexus-local")
+        self.assertEqual(data["source"], "local")
         self.assertEqual(data["elapsed_ms"], 0)
         self.assertIn("Nexus", data["reply"])
         code, data = self._json("/api/history")
         self.assertEqual(code, 200)
         self.assertEqual(len(data["messages"]), 2)
         self.assertEqual(data["messages"][0]["role"], "user")
+
+    @mock.patch.object(
+        web.ollama,
+        "ask_ollama",
+        side_effect=ollama.ModelBusyError("modelo ocupado"),
+    )
+    def test_chat_returns_503_when_model_is_busy(self, _ask: mock.Mock) -> None:
+        code, data = self._json(
+            "/api/chat",
+            "POST",
+            {"messages": [{"role": "user", "content": "Explique relatividade."}]},
+        )
+        self.assertEqual(code, 503)
+        self.assertIn("ocupado", data["error"])
 
     def test_chat_rejects_invalid_payloads(self) -> None:
         cases = (
@@ -183,6 +235,19 @@ class WebTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(request, timeout=5)
         self.assertEqual(caught.exception.code, 403)
+
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/clear",
+            data=b"{}",
+            headers={
+                "Content-Type": "application/json",
+                "Origin": "http://127.0.0.1:9999",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            self.assertEqual(response.status, 200)
+            response.read()
 
     def test_rejected_post_closes_connection_without_corrupting_keepalive(self) -> None:
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)

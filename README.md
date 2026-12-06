@@ -18,7 +18,7 @@ caches e a pasta `Temp/` não são versionados; os scripts em `iso/` e
 - **Security & Privacy / Home & Dev** — Tor, Torsocks, I2P, DNSCrypt Proxy, GPG, KeePassXC, Firefox ESR, Git, and Python. Network privacy services are not started or routed globally by default.
 - **OpenJarvis** — official upstream source is pinned as a Git submodule. The opt-in installer selects the local `chat-simple` preset (no agent tools); the runtime and model remain separate downloads.
 - **Godseye** — upstream source is pinned as a Git submodule, compiled into the ISO, and served with its API helper on loopback. Live feeds require internet access; certain overlays need user-supplied API keys.
-- **Avatar 3D e God's Eye locais** — núcleo holográfico com chat offline (Ollama `qwen2.5:0.5b`) em `http://127.0.0.1:8766` e o build do Godseye servido em `http://127.0.0.1:3001` por serviços systemd, sem Node em execução. Detalhes em [`nexus-os/AVATAR-E-GODSEYE.md`](./nexus-os/AVATAR-E-GODSEYE.md).
+- **Avatar 3D e God's Eye locais** — núcleo holográfico com chat offline (Ollama `qwen2.5:0.5b`) em `http://127.0.0.1:8766`, dashboard ao vivo em `http://127.0.0.1:8766/dashboard` e o build do Godseye servido em `http://127.0.0.1:3001` por serviços systemd, sem Node em execução. O `nexus-doctor` verifica serviços, portas, RAM, disco e modelo. Detalhes em [`nexus-os/AVATAR-E-GODSEYE.md`](./nexus-os/AVATAR-E-GODSEYE.md).
 - **Saturn** — local SAT/TSP research benchmark, bundled into the ISO and limited to loopback.
 - **NexusDesktopOS for Windows** — single-click Windows setup in `nexus-setup/NexusDesktopOS-Security-Setup-2026.10.exe`; opens the Security Center, Nexus Workspace, and Windows-capable modules directly on the host.
 - **Kali Hyper-V Launcher** — Windows-only companion in `kali-hyperv-launcher/`, for creating a Kali VM on a Windows Hyper-V host. It is not part of the Linux image.
@@ -28,6 +28,37 @@ This repository integrates both upstream projects as pinned submodules; it does 
 ```sh
 git submodule update --init --recursive
 ```
+
+## Módulo 3D, dashboard e diagnóstico
+
+O módulo 3D é instalado/reaplicado com:
+
+```sh
+sudo bash nexus-os/install-avatar-godseye.sh
+```
+
+Depois da instalação:
+
+- **Avatar NEXUS:** <http://127.0.0.1:8766> — cena Three.js, chat offline e
+  respostas locais para identidade, status, projeto, instalação, data/hora,
+  disco, CPU, segurança, globo e diagnóstico.
+- **Dashboard ao vivo:** <http://127.0.0.1:8766/dashboard> — RAM, disco, uptime,
+  modelo, serviços e verificações reais; o atalho **NEXUS OS** abre essa página.
+- **God's Eye View:** <http://127.0.0.1:3001> — globo Cesium local.
+- **Diagnóstico:** `nexus-doctor`, `nexus-doctor --json` e
+  `sudo nexus-doctor --fix`. O mesmo relatório fica em
+  `GET /api/diagnostics`.
+
+Testes do módulo (68, sem Ollama ou rede externa):
+
+```sh
+cd nexus-os/avatar
+python3 -m unittest discover -s tests
+```
+
+A validação na VM Debian 12 com 2 GB de RAM está em
+[`docs/VM-NEXUS.md`](./docs/VM-NEXUS.md); a arquitetura e os endpoints estão em
+[`docs/MODULO-3D.md`](./docs/MODULO-3D.md).
 
 ## Windows native desktop app
 

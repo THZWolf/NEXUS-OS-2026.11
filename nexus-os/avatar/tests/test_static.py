@@ -22,7 +22,7 @@ class StaticResolutionTests(unittest.TestCase):
                 self.assertEqual(resolved[0].name, name)
 
     def test_js_modules(self) -> None:
-        for name in ("state.js", "scene.js", "chat.js", "status.js"):
+        for name in ("state.js", "scene.js", "chat.js", "status.js", "dashboard.js"):
             with self.subTest(name=name):
                 resolved = web.resolve_static(f"/js/{name}")
                 self.assertIsNotNone(resolved)

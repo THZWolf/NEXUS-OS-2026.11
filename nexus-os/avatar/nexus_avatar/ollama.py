@@ -12,18 +12,34 @@ from . import config, personality
 
 _warm_lock = threading.Lock()
 _warm_started = False
+_model_lock = threading.Lock()
+
+
+class ModelBusyError(RuntimeError):
+    """Outra conversa já está usando o modelo local."""
 
 
 def ask_ollama(messages: list[dict]) -> tuple[str, int]:
+    if not _model_lock.acquire(timeout=config.MODEL_BUSY_TIMEOUT):
+        raise ModelBusyError(
+            "O modelo local está ocupado com outra resposta. Aguarde alguns segundos."
+        )
+    try:
+        return _ask_ollama_locked(messages)
+    finally:
+        _model_lock.release()
+
+
+def _ask_ollama_locked(messages: list[dict]) -> tuple[str, int]:
     payload = {
         "model": config.MODEL,
         "stream": False,
         "keep_alive": config.KEEP_ALIVE,
         "options": {
-            "temperature": 0.45,
-            "top_p": 0.85,
-            "repeat_penalty": 1.1,
-            "num_predict": 140,
+            "temperature": 0.35,
+            "top_p": 0.9,
+            "repeat_penalty": 1.08,
+            "num_predict": 160,
             "num_ctx": 1024,
         },
         "messages": [

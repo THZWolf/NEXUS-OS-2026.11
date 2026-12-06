@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import socket
 import urllib.error
 import urllib.request
@@ -40,6 +42,36 @@ def _uptime_seconds() -> int:
         return 0
 
 
+def _disk_status() -> dict:
+    try:
+        usage = shutil.disk_usage("/")
+    except OSError:
+        return {
+            "disk_total_gb": 0.0,
+            "disk_used_gb": 0.0,
+            "disk_free_gb": 0.0,
+            "disk_percent": 0,
+        }
+    total = usage.total / (1024**3)
+    used = usage.used / (1024**3)
+    free = usage.free / (1024**3)
+    percent = round(usage.used / usage.total * 100) if usage.total else 0
+    return {
+        "disk_total_gb": round(total, 1),
+        "disk_used_gb": round(used, 1),
+        "disk_free_gb": round(free, 1),
+        "disk_percent": percent,
+    }
+
+
+def _load_average() -> tuple[float, float, float]:
+    try:
+        one, five, fifteen = os.getloadavg()
+    except (AttributeError, OSError):
+        return 0.0, 0.0, 0.0
+    return round(one, 2), round(five, 2), round(fifteen, 2)
+
+
 def _ollama_ps() -> dict | None:
     try:
         request = urllib.request.Request(f"{config.OLLAMA_URL}/api/ps", method="GET")
@@ -60,6 +92,7 @@ def _ollama_ps() -> dict | None:
 def system_status() -> dict:
     total, available = _read_meminfo()
     loaded = _ollama_ps()
+    one, five, fifteen = _load_average()
     return {
         "status": "ok",
         "time": now_iso(),
@@ -67,6 +100,11 @@ def system_status() -> dict:
         "ram_total_mb": total,
         "ram_available_mb": available,
         "ram_used_mb": max(total - available, 0),
+        "cpu_count": os.cpu_count() or 0,
+        "load_1": one,
+        "load_5": five,
+        "load_15": fifteen,
+        **_disk_status(),
         "ollama": _port_open(config.OLLAMA_PORT),
         "globe": _port_open(config.GODSEYE_PORT),
         "model": config.MODEL,

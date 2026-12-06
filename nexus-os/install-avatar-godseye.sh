@@ -55,12 +55,16 @@ systemctl enable nexus-avatar.service open-eye.service >/dev/null
 echo "==> instalando ícones, lançadores e atalhos"
 install -d -m 0755 /usr/share/nexus
 install -m 0644 "$SRC/avatar/nexus-avatar.svg" "$SRC/godseye/nexus-gods-eye.svg" /usr/share/nexus/
-install -m 0755 "$SRC/launchers/nexus-avatar" "$SRC/launchers/nexus-gods-eye" /usr/local/bin/
+install -m 0755 "$SRC/launchers/nexus-avatar" "$SRC/launchers/nexus-gods-eye" \
+  "$SRC/launchers/nexus-dashboard" "$SRC/launchers/nexus-doctor" /usr/local/bin/
 install -m 0644 "$SRC/launchers/nexus-avatar.desktop" /usr/share/applications/nexus-avatar.desktop
 install -m 0644 "$SRC/launchers/gods-eye-view.desktop" /usr/share/applications/gods-eye-view.desktop
+install -m 0644 "$SRC/launchers/nexus-os.desktop" /usr/share/applications/nexus-os.desktop
 install -m 0755 "$SRC/launchers/nexus-avatar.desktop" "/home/Salles/Desktop/Avatar NEXUS.desktop"
 install -m 0755 "$SRC/launchers/gods-eye-view.desktop" "/home/Salles/Desktop/God's Eye View.desktop"
-chown Salles:Salles "/home/Salles/Desktop/Avatar NEXUS.desktop" "/home/Salles/Desktop/God's Eye View.desktop"
+install -m 0755 "$SRC/launchers/nexus-os.desktop" "/home/Salles/Desktop/NEXUS OS.desktop"
+chown Salles:Salles "/home/Salles/Desktop/Avatar NEXUS.desktop" \
+  "/home/Salles/Desktop/God's Eye View.desktop" "/home/Salles/Desktop/NEXUS OS.desktop"
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 fi
@@ -71,6 +75,9 @@ if command -v runuser >/dev/null 2>&1; then
   runuser -u Salles -- env DISPLAY=:0 XAUTHORITY=/home/Salles/.Xauthority \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
     gio set "/home/Salles/Desktop/God's Eye View.desktop" metadata::trusted true >/dev/null 2>&1 || true
+  runuser -u Salles -- env DISPLAY=:0 XAUTHORITY=/home/Salles/.Xauthority \
+    DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+    gio set "/home/Salles/Desktop/NEXUS OS.desktop" metadata::trusted true >/dev/null 2>&1 || true
 fi
 
 echo "==> integrando ao dashboard do NEXUS OS"
@@ -96,10 +103,17 @@ God's Eye View 3D
   - Endereço: http://127.0.0.1:3001
   - Globo 3D local (Cesium). Use um app 3D por vez em 2 GB de RAM.
 
+Dashboard NEXUS
+  - Abra pelo ícone "NEXUS OS" na área de trabalho.
+  - Endereço: http://127.0.0.1:8766/dashboard
+  - Mostra RAM, disco, uptime, serviços e diagnóstico ao vivo.
+
 Serviços e diagnóstico
   - systemctl status nexus-avatar open-eye
   - journalctl -u nexus-avatar -n 40 --no-pager
   - journalctl -u open-eye -n 40 --no-pager
+  - Diagnóstico completo: nexus-doctor
+  - Corrigir serviços com root: sudo nexus-doctor --fix
   - Para reiniciar: sudo systemctl restart nexus-avatar open-eye
 GUIDE
   chown Salles:Salles /home/Salles/LEIA-ME-NEXUS.txt
